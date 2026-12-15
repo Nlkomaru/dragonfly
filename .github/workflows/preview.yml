@@ -37,7 +37,7 @@ jobs:
       failed: ${{ steps.report.outputs.failed }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # rust-lint.yml / release.yml と同じバージョンに揃え、CI 全体でツールチェーンを統一する。
       - name: Setup Rust
@@ -87,7 +87,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # プレビューの置き場所はコミット単位。PR ではマージコミットではなく、
       # PR のブランチ先頭のコミットを使う（PR のコミットハッシュと一致させるため）。

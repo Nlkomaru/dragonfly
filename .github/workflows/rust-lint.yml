@@ -21,7 +21,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # release.yml と同じバージョンに揃え、ローカルとCIでツールチェーンを統一する。
       - name: Setup Rust
