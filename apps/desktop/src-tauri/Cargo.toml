@@ -34,7 +34,7 @@ num_cpus = "1"           # 変換の同時実行数
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 # AVIF エンコード（純 Rust）。asm 機能はビルドに nasm を要求するため既定では外す。
 # 速度が必要なら nasm を用意したうえで features = ["asm"] を足す。
-ravif = { version = "0.11", default-features = false, features = ["threading"] }
+ravif = { version = "0.13", default-features = false, features = ["threading"] }
 rgb = "0.8"              # ravif に渡す画素型
 # 一覧の読み込み前に出すプレースホルダ (BlurHash) の計算。
 # 成分数は @dragonfly/core の BLURHASH_COMPONENTS_X / Y と必ず同じ値にすること。
