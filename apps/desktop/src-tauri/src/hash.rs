@@ -183,7 +183,7 @@ pub async fn hash_photos(app: AppHandle, paths: Vec<String>) -> Result<Vec<Photo
                     }),
                 };
                 let done = processed.fetch_add(1, Ordering::Relaxed) + 1;
-                if done % PROGRESS_INTERVAL == 0 || done == total {
+                if done.is_multiple_of(PROGRESS_INTERVAL) || done == total {
                     let _ = handle.emit(
                         HASH_PROGRESS_EVENT,
                         HashProgress {

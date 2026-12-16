@@ -160,7 +160,7 @@ fn read_snapshot(conn: &Connection) -> Result<CachedScan, String> {
     }
 
     // 並び順は走査結果と揃える（新しい写真が先頭）。
-    photos.sort_by(|a, b| b.photo.taken_at.cmp(&a.photo.taken_at));
+    photos.sort_by_key(|a| std::cmp::Reverse(a.photo.taken_at));
     let meta = conn
         .query_row(
             "SELECT skipped_count, root_dir FROM scan_meta WHERE id = 1",
