@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const uiDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const outputDir = path.join(uiDir, ".cloudflare/output/v0");
+const outputDir = path.join(uiDir, ".cloudflare/output/v1");
 const workerDir = path.join(outputDir, "workers/default");
 
 fs.rmSync(path.join(uiDir, ".cloudflare/output"), { recursive: true, force: true });
@@ -11,7 +11,7 @@ fs.mkdirSync(workerDir, { recursive: true });
 
 fs.writeFileSync(
   path.join(outputDir, "config.json"),
-  JSON.stringify({ buildContext: { isPreview: false } }),
+  JSON.stringify({ buildContext: { isPreview: false, mode: "production" } }),
 );
 
 fs.writeFileSync(
