@@ -25,7 +25,7 @@ tokio = { version = "1", features = ["full"] }
 # 写真パイプライン用の依存。
 walkdir = "3"            # スクリーンショットの再帰走査
 rayon = "1"              # 走査・ハッシュ・変換の並列化
-sha2 = "0.10"            # 元 PNG の SHA-256
+sha2 = "0.11"            # 元 PNG の SHA-256
 hex = "0.4"              # ハッシュの16進表現
 chrono = "0.4"           # ファイル名 / mtime のローカル時刻解釈
 flate2 = "1"             # iTXt の zlib 圧縮テキスト展開
