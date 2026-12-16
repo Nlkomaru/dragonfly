@@ -12,17 +12,17 @@
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
-    "@better-auth/api-key": "^1.7.27",
+    "@better-auth/api-key": "^1.7.30",
     "@dragonfly/api-client": "workspace:*",
     "@dragonfly/core": "workspace:*",
     "@dragonfly/ui": "workspace:*",
-    "@hono/standard-validator": "^0.3.0",
+    "@hono/standard-validator": "^0.4.1",
     "@jsquash/avif": "^2.1.1",
     "@opentelemetry/api": "^1.10.0",
-    "@scalar/hono-api-reference": "^0.11.16",
-    "@tanstack/react-router": "^1.170.46",
-    "@tanstack/react-start": "^1.169.7",
-    "better-auth": "^1.7.27",
+    "@scalar/hono-api-reference": "^0.12.31",
+    "@tanstack/react-router": "^1.171.0",
+    "@tanstack/react-start": "^1.170.1",
+    "better-auth": "^1.7.30",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.19",
     "hono-openapi": "^1.6.0",
@@ -31,17 +31,17 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "2.0.0-beta.v.12",
+    "@cloudflare/vite-plugin": "2.0.3",
     "@tailwindcss/vite": "^4.3.5",
-    "@tanstack/router-plugin": "^1.169.0",
-    "@types/react": "^19.3.0",
+    "@tanstack/router-plugin": "^1.170.1",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^4.3.0",
     "drizzle-kit": "^0.31.11",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.7.0",
-    "vite": "npm:@voidzero-dev/vite-plus-core@1.6.0",
-    "vite-plus": "1.6.0",
-    "cf": "1.0.0-beta.28"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+    "vite-plus": "1.10.0",
+    "cf": "1.1.0"
   }
 }

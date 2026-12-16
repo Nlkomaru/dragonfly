@@ -386,7 +386,7 @@ fn scan_directory_with_cache(
 
             let done = processed.fetch_add(1, Ordering::Relaxed) + 1;
             // 一定間隔と最後の1件だけ通知して、IPC の負荷を抑える。
-            if done % PROGRESS_INTERVAL == 0 || done == total {
+            if done.is_multiple_of(PROGRESS_INTERVAL) || done == total {
                 emit(ScanProgress {
                     processed: done,
                     total,
@@ -408,7 +408,7 @@ fn scan_directory_with_cache(
         }
     }
     // 新しい写真を先頭に。フロントエンドでの並べ替えを省くため。
-    photos.sort_by(|a, b| b.taken_at.cmp(&a.taken_at));
+    photos.sort_by_key(|a| std::cmp::Reverse(a.taken_at));
 
     ScanResult {
         skipped_count: skipped_files.len(),
