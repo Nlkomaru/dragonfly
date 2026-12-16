@@ -96,7 +96,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # バージョンの正はリリースタグ（release-drafter が採番）であり、
       # tauri.conf.json の version はリポジトリ上では更新していない。
