@@ -9,6 +9,8 @@
     "noEmit": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
+    // CSS の副作用インポートなど Vite 固有の型を読む。
+    "types": ["vite/client"],
     "isolatedModules": true,
     "verbatimModuleSyntax": true
   },
