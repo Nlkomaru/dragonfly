@@ -24,7 +24,7 @@
     "@tanstack/react-start": "^1.170.1",
     "better-auth": "^1.7.30",
     "drizzle-orm": "^0.45.4",
-    "hono": "^5.0.3",
+    "hono": "^4.13.19",
     "hono-openapi": "^1.6.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

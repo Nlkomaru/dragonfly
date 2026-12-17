@@ -48,7 +48,7 @@ jobs:
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           REQUIRED_WORKFLOWS: "Preview|Rust Lint"
           IGNORED_FAILED_JOBS: "assets"
-          ALLOW_MAJOR: "true"
+          ALLOW_MAJOR: "false"
         run: |
           set -euo pipefail
 
