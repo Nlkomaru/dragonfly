@@ -35,7 +35,7 @@ jobs:
           cache: true
 
       - name: Setup Rust
-        uses: dtolnay/rust-toolchain@1.100.1
+        uses: dtolnay/rust-toolchain@1.120.0
 
       - name: Cache Cargo
         uses: Swatinem/rust-cache@v2
