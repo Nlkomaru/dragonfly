@@ -41,7 +41,7 @@ rgb = "0.8"              # ravif に渡す画素型
 # image / gdk-pixbuf 連携の機能は使わないので既定のまま（どちらも既定で無効）。
 blurhash = "0.2"
 # ハッシュキャッシュ。bundled でシステムの libsqlite3 に依存しない。
-rusqlite = { version = "0.41", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
 # HTTP。既定機能はシステム OpenSSL を引くため rustls に固定する。
 reqwest = { version = "0.12", default-features = false, features = [
     "json",
