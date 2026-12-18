@@ -115,7 +115,7 @@ jobs:
           echo "app version set to $version"
 
       - name: Setup vp
-        uses: voidzero-dev/setup-vp@v1.23.0
+        uses: voidzero-dev/setup-vp@v1.23.1
         with:
           node-version: "26"
           cache: true
