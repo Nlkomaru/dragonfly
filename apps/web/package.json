@@ -12,17 +12,17 @@
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
-    "@better-auth/api-key": "^1.7.30",
+    "@better-auth/api-key": "^1.7.31",
     "@dragonfly/api-client": "workspace:*",
     "@dragonfly/core": "workspace:*",
     "@dragonfly/ui": "workspace:*",
-    "@hono/standard-validator": "^0.4.1",
+    "@hono/standard-validator": "^0.4.2",
     "@jsquash/avif": "^2.1.1",
     "@opentelemetry/api": "^1.10.0",
-    "@scalar/hono-api-reference": "^0.12.32",
+    "@scalar/hono-api-reference": "^0.12.34",
     "@tanstack/react-router": "^1.171.0",
     "@tanstack/react-start": "^1.170.1",
-    "better-auth": "^1.7.30",
+    "better-auth": "^1.7.31",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.27",
     "hono-openapi": "^1.6.0",
@@ -31,7 +31,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "2.0.3",
+    "@cloudflare/vite-plugin": "2.2.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/router-plugin": "^1.170.1",
     "@types/react": "^19.3.4",
@@ -39,9 +39,9 @@
     "@vitejs/plugin-react": "^6.3.1",
     "drizzle-kit": "^0.31.11",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
-    "vite-plus": "1.10.0",
-    "cf": "1.1.0"
+    "vite-plus": "1.11.1",
+    "cf": "1.2.0"
   }
 }
