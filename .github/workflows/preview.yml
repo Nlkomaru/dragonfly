@@ -1,8 +1,9 @@
 name: Preview
 
-# PR ごとに Storybook をビルドし、R2 (S3 互換) のコミット単位のパスへ置いて、
-# プレビュー用のリンクを PR にコメントする。
-# あわせて Rust テストを実行し、結果を GitHub Check とコメントのサマリで確認できるようにする。
+# PR ごとに Storybook をビルドし、あわせて Rust テストを実行する。
+# Storybook の成果物は PR の Artifact として保存し、main にマージされると
+# storybook-deploy.yml が Cloudflare (dragonfly-sb.vrc.nikomaru.dev) へ配置する。
+# Rust テストの結果は GitHub Check とコメントのサマリで確認できるようにする。
 on:
   pull_request:
     types: [opened, synchronize]
@@ -13,17 +14,10 @@ permissions:
   pull-requests: write
   # Rust テストの JUnit 結果を GitHub Check として公開するために必要。
   checks: write
-  id-token: write
 
 concurrency:
   group: preview-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
-
-env:
-  # GitHub Actions のランナーで EC2 のメタデータ取得を試みて待たされるのを防ぐ。
-  AWS_EC2_METADATA_DISABLED: true
-  # アップロード先バケット(nikomaru-ci)が公開されているドメイン。
-  PREVIEW_BASE_URL: https://ci.nikomaru.dev/dragonfly
 
 jobs:
   # Rust テストを nextest で実行し、結果を JUnit として GitHub Check に公開しつつ、
@@ -82,22 +76,13 @@ jobs:
           detailed_summary: true
           fail_on_failure: true
 
-  # Storybook をビルドする。R2 へのアップロードは publish ジョブに分離する。
+  # Storybook をビルドして Artifact として保存する。
+  # 公開は main への push 時に storybook-deploy.yml が行う。
   build-storybook:
     runs-on: ubuntu-latest
-    outputs:
-      commit_sha: ${{ steps.vars.outputs.commit_sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-
-      # プレビューの置き場所はコミット単位。PR ではマージコミットではなく、
-      # PR のブランチ先頭のコミットを使う（PR のコミットハッシュと一致させるため）。
-      - name: Set short commit SHA
-        id: vars
-        run: |
-          sha="${{ github.event.pull_request.head.sha || github.sha }}"
-          echo "commit_sha=${sha:0:7}" >> "$GITHUB_OUTPUT"
 
       - name: Setup vp
         uses: voidzero-dev/setup-vp@v1.23.1
@@ -106,8 +91,6 @@ jobs:
           cache: true
 
       - name: Build Storybook
-        env:
-          STORYBOOK_BASE_PATH: /dragonfly/${{ steps.vars.outputs.commit_sha }}/storybook/
         run: pnpm build-storybook
 
       - name: Upload Storybook artifact
@@ -117,107 +100,39 @@ jobs:
           path: packages/ui/storybook-static
           retention-days: 1
 
-  # Storybook を R2 へアップロードしてプレビューを公開する。
-  # Dependabot PR では preview のアセットを公開しないため、シークレットを使うこのジョブだけをスキップする。
-  publish:
-    needs: build-storybook
-    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]') }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download Storybook artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: storybook-static
-          path: packages/ui/storybook-static
-
-      - name: Load Preview Secrets
-        uses: nlkomaru/secret-manager@v2
-        with:
-          project: "dragonfly"
-          env: "preview"
-          shared-keys: |
-            NIKO_CI_AWS_ACCESS_KEY_ID
-            NIKO_CI_AWS_SECRET_ACCESS_KEY
-            NIKO_CI_AWS_REGION
-            NIKO_CI_BUCKET_NAME
-            NIKO_CI_S3_URL
-
-      # rclone の最新リリースを入れる (apt の 1.60 は R2 への転送で NotImplemented が多発する)
-      - uses: AnimMouse/setup-rclone@26ef2133e09fd383329a1d4c1fbe6a71db1976c9 # v1.12.0
-
-      - name: Upload to R2
-        env:
-          AWS_ACCESS_KEY_ID: ${{ env.NIKO_CI_AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ env.NIKO_CI_AWS_SECRET_ACCESS_KEY }}
-          AWS_SESSION_TOKEN: ""
-          AWS_REGION: ${{ env.NIKO_CI_AWS_REGION }}
-          S3_URL: ${{ env.NIKO_CI_S3_URL }}
-          BUCKET_NAME: ${{ env.NIKO_CI_BUCKET_NAME }}
-          COMMIT_SHORT_SHA: ${{ needs.build-storybook.outputs.commit_sha }}
-          RCLONE_CONFIG_R2_TYPE: s3
-          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
-          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ env.NIKO_CI_AWS_ACCESS_KEY_ID }}
-          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ env.NIKO_CI_AWS_SECRET_ACCESS_KEY }}
-          RCLONE_CONFIG_R2_REGION: ${{ env.NIKO_CI_AWS_REGION }}
-          RCLONE_CONFIG_R2_ENDPOINT: ${{ env.NIKO_CI_S3_URL }}
-          RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
-        run: |
-          rclone copy ./packages/ui/storybook-static "r2:${BUCKET_NAME}/dragonfly/${COMMIT_SHORT_SHA}/storybook" \
-            --transfers=32 --checkers=32 --stats=5s --stats-one-line -v
-
-          # 公開ドメインはディレクトリURLから index.html を自動で解決しない。
-          # Storybook はトップページだけ「末尾スラッシュのキー」としても置く
-          # (以降の遷移はクエリ文字列で完結する)。
-          aws s3api put-object \
-            --bucket "${BUCKET_NAME}" \
-            --key "dragonfly/${COMMIT_SHORT_SHA}/storybook/" \
-            --body ./packages/ui/storybook-static/index.html \
-            --content-type "text/html" \
-            --endpoint-url "${S3_URL}" > /dev/null
-
-          echo "R2 upload completed"
-
-  # プレビューのリンクと Rust テストのサマリを1つのコメントにまとめて PR に投稿する。
+  # Rust テストのサマリと Storybook ビルドの結果を1つのコメントにまとめて PR に投稿する。
   # テストが落ちて rust-test が赤くなってもコメントは出したいので always() で必ず実行する。
   comment:
-    needs: [rust-test, build-storybook, publish]
+    needs: [rust-test, build-storybook]
     if: ${{ always() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Set short commit SHA
-        id: vars
-        run: |
-          sha="${{ github.event.pull_request.head.sha || github.sha }}"
-          echo "commit_sha=${sha:0:7}" >> "$GITHUB_OUTPUT"
-
-      - name: Comment preview links and test summary
+      - name: Comment test summary
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # comment ジョブは checkout しないため .git が無い。gh がリポジトリを
           # git から推測できず失敗するので、GH_REPO で対象リポジトリを明示する。
           GH_REPO: ${{ github.repository }}
-          COMMIT_SHORT_SHA: ${{ steps.vars.outputs.commit_sha }}
           # rust-test の件数。ジョブがスキップ等で値を持たない場合に備えて既定値を入れる。
           TEST_TOTAL: ${{ needs.rust-test.outputs.total || '—' }}
           TEST_PASSED: ${{ needs.rust-test.outputs.passed || '0' }}
           TEST_SKIPPED: ${{ needs.rust-test.outputs.skipped || '0' }}
           TEST_FAILED: ${{ needs.rust-test.outputs.failed || '0' }}
-          PUBLISH_RESULT: ${{ needs.publish.result }}
+          STORYBOOK_RESULT: ${{ needs.build-storybook.result }}
         run: |
-          PREVIEW_URL="${PREVIEW_BASE_URL}/${COMMIT_SHORT_SHA}"
-          if [ "${PUBLISH_RESULT}" = "success" ]; then
-            STORYBOOK_ROW="| 📕 Storybook | [Preview](${PREVIEW_URL}/storybook/) |"
+          if [ "${STORYBOOK_RESULT}" = "success" ]; then
+            STORYBOOK_ROW="| 📕 Storybook | ✅ ビルド成功 (詳細は PR の Artifact \`storybook-static\`) |"
           else
-            STORYBOOK_ROW="| 📕 Storybook | スキップ (${PUBLISH_RESULT}) |"
+            STORYBOOK_ROW="| 📕 Storybook | ❌ ビルド失敗 (${STORYBOOK_RESULT}) |"
           fi
 
           cat << EOF > comment.md
-          ## 🚀 Preview of ${{ github.event.repository.name }}
+          ## 🧪 PR Check Summary
 
-          コミット \`${COMMIT_SHORT_SHA}\` のプレビューです。
+          PR のチェック結果です。main にマージ後の Storybook は [dragonfly-sb.vrc.nikomaru.dev](https://dragonfly-sb.vrc.nikomaru.dev/) で公開されます。
 
-          | Resource | Link |
-          |----------|------|
+          | Resource | Status |
+          |----------|--------|
           ${STORYBOOK_ROW}
 
           ### 🧪 Rust Test Summary
