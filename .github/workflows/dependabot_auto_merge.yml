@@ -47,7 +47,6 @@ jobs:
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           REQUIRED_WORKFLOWS: "Preview|Rust Lint"
-          IGNORED_FAILED_JOBS: "assets"
           ALLOW_MAJOR: "false"
         run: |
           set -euo pipefail
@@ -71,7 +70,7 @@ jobs:
           gh api "repos/$REPO/actions/runs?head_sha=$HEAD_SHA&event=pull_request&per_page=100" > "$work/runs.json"
 
           set +e
-          python3 - "$work" "$REQUIRED_WORKFLOWS" "$ALLOW_MAJOR" "$IGNORED_FAILED_JOBS" <<'PY'
+          python3 - "$work" "$REQUIRED_WORKFLOWS" "$ALLOW_MAJOR" "" <<'PY'
           import json, os, re, subprocess, sys
 
           work, required_raw, allow_major, ignored_raw = sys.argv[1:5]
