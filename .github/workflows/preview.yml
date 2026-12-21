@@ -82,11 +82,11 @@ jobs:
           detailed_summary: true
           fail_on_failure: true
 
-  # Storybook をビルドして R2 へアップロードする。
-  # Dependabot PR では preview のアセットを公開しないため、アップロードをスキップする。
-  assets:
-    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]') }}
+  # Storybook をビルドする。R2 へのアップロードは publish ジョブに分離する。
+  build-storybook:
     runs-on: ubuntu-latest
+    outputs:
+      commit_sha: ${{ steps.vars.outputs.commit_sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -109,6 +109,26 @@ jobs:
         env:
           STORYBOOK_BASE_PATH: /dragonfly/${{ steps.vars.outputs.commit_sha }}/storybook/
         run: pnpm build-storybook
+
+      - name: Upload Storybook artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: storybook-static
+          path: packages/ui/storybook-static
+          retention-days: 1
+
+  # Storybook を R2 へアップロードしてプレビューを公開する。
+  # Dependabot PR では preview のアセットを公開しないため、シークレットを使うこのジョブだけをスキップする。
+  publish:
+    needs: build-storybook
+    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Storybook artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: storybook-static
+          path: packages/ui/storybook-static
 
       - name: Load Preview Secrets
         uses: nlkomaru/secret-manager@v2
@@ -133,7 +153,7 @@ jobs:
           AWS_REGION: ${{ env.NIKO_CI_AWS_REGION }}
           S3_URL: ${{ env.NIKO_CI_S3_URL }}
           BUCKET_NAME: ${{ env.NIKO_CI_BUCKET_NAME }}
-          COMMIT_SHORT_SHA: ${{ steps.vars.outputs.commit_sha }}
+          COMMIT_SHORT_SHA: ${{ needs.build-storybook.outputs.commit_sha }}
           RCLONE_CONFIG_R2_TYPE: s3
           RCLONE_CONFIG_R2_PROVIDER: Cloudflare
           RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ env.NIKO_CI_AWS_ACCESS_KEY_ID }}
@@ -160,7 +180,7 @@ jobs:
   # プレビューのリンクと Rust テストのサマリを1つのコメントにまとめて PR に投稿する。
   # テストが落ちて rust-test が赤くなってもコメントは出したいので always() で必ず実行する。
   comment:
-    needs: [rust-test, assets]
+    needs: [rust-test, build-storybook, publish]
     if: ${{ always() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     steps:
@@ -182,8 +202,14 @@ jobs:
           TEST_PASSED: ${{ needs.rust-test.outputs.passed || '0' }}
           TEST_SKIPPED: ${{ needs.rust-test.outputs.skipped || '0' }}
           TEST_FAILED: ${{ needs.rust-test.outputs.failed || '0' }}
+          PUBLISH_RESULT: ${{ needs.publish.result }}
         run: |
           PREVIEW_URL="${PREVIEW_BASE_URL}/${COMMIT_SHORT_SHA}"
+          if [ "${PUBLISH_RESULT}" = "success" ]; then
+            STORYBOOK_ROW="| 📕 Storybook | [Preview](${PREVIEW_URL}/storybook/) |"
+          else
+            STORYBOOK_ROW="| 📕 Storybook | スキップ (${PUBLISH_RESULT}) |"
+          fi
 
           cat << EOF > comment.md
           ## 🚀 Preview of ${{ github.event.repository.name }}
@@ -192,7 +218,7 @@ jobs:
 
           | Resource | Link |
           |----------|------|
-          | 📕 Storybook | [Preview](${PREVIEW_URL}/storybook/) |
+          ${STORYBOOK_ROW}
 
           ### 🧪 Rust Test Summary
           詳細は PR のチェック「Rust Test Results」から確認できます。
