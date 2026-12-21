@@ -35,7 +35,7 @@ categories:
     labels:
       - '*'
 
-change-template: '- $TITLE @$AUTHOR (#$NUMBER)'
+change-template: '- $CHANGE_TITLE @$CHANGE_AUTHOR ($CHANGE_REFERENCE)'
 change-title-escapes: '\<*_&' # 特殊文字をエスケープしてMarkdownレンダリング崩れを防ぐ
 template: |
   ## Changes
