@@ -275,8 +275,8 @@ importers:
         specifier: ^4.13.27
         version: 4.13.27
       hono-openapi:
-        specifier: ^1.6.0
-        version: 1.6.0(hono@4.13.27)(zod@4.6.7)
+        specifier: ^1.6.1
+        version: 1.6.1(hono@4.13.27)(zod@4.6.7)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -3645,10 +3645,10 @@ packages:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
 
-  hono-openapi@1.6.0:
-    resolution: {integrity: sha512-KeJlG8IcpLk0jDFFbHUBrTs4v4fom1dCYpD5O3gPwJ1Sga63e6NOtT5Gmm0oVfNOLtwwHXcHBpk91MksLm0qZw==}
+  hono-openapi@1.6.1:
+    resolution: {integrity: sha512-Wj8i0+zJL5AKiwi7nwKdREYxZbw5J1x5K3s8STJF8ss5DQxtUZzq6+Iw/2+u9Yewvzwr/mwpLpRvWpxdWWwZDA==}
     peerDependencies:
-      hono: ^4.11.2
+      hono: ^4.11.2 || ^5.0.0
 
   hono@4.13.27:
     resolution: {integrity: sha512-5C6wX4P3eIpQpE7bLNu5ED904q9OrKPP4DkXBlu/PAW20332ttTi/bbZF9j5PC60g7jkSxe6BOzkB6XLciq2mQ==}
@@ -6822,7 +6822,7 @@ snapshots:
       function-bind: 1.1.2
     optional: true
 
-  hono-openapi@1.6.0(hono@4.13.27)(zod@4.6.7):
+  hono-openapi@1.6.1(hono@4.13.27)(zod@4.6.7):
     dependencies:
       '@hono/standard-validator': 0.4.2(@standard-schema/spec@1.1.0)(hono@4.13.27)
       '@standard-community/standard-json': 0.4.1(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(zod@4.6.7)
