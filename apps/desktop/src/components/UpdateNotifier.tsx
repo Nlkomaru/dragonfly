@@ -28,9 +28,5 @@ export function UpdateNotifier() {
   }, []);
 
   if (!status) return null;
-  return (
-    <div className="fixed right-4 bottom-4 rounded-md border px-3 py-2 text-sm">
-      {status}
-    </div>
-  );
+  return <div className="fixed right-4 bottom-4 rounded-md border px-3 py-2 text-sm">{status}</div>;
 }
