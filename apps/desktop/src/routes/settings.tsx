@@ -166,7 +166,9 @@ function SettingsPage() {
             min={20}
             max={90}
             value={settings.avifQuality}
-            onChange={(event) => void save({ ...settings, avifQuality: Number(event.target.value) })}
+            onChange={(event) =>
+              void save({ ...settings, avifQuality: Number(event.target.value) })
+            }
           />
         </section>
       </div>
